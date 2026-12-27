@@ -8,8 +8,8 @@
 
 A free, open-source **macOS 14.4+** utility that adds a software **master output volume** to any
 Mac audio output. It exists because
-many pro audio interfaces (the Focusrite Scarlett 2i2 and most fixed-level interfaces/DACs)
-expose no software or OS volume at all: the macOS volume keys show the crossed-out "no volume"
+many pro audio interfaces (most fixed-level interfaces/DACs) expose no software or OS volume
+at all: the macOS volume keys show the crossed-out "no volume"
 HUD and do nothing.
 
 **The engine** is a driverless Core Audio **process tap**: a Swift daemon taps every
@@ -154,9 +154,9 @@ ignores) so it can never touch your real `~/.config/keydial`.
 
 ## Gotchas you MUST carry into code + docs
 
-- **Background Music (biggest conflict):** BGM must be quit/uninstalled. With BGM as the default
-  output the daemon double-captures and feeds back. KeyDial *replaces* BGM, so say so in the
-  README.
+- **Software that re-captures system audio (biggest conflict):** it must be quit/uninstalled.
+  With such an app as the default output the daemon double-captures and feeds back. KeyDial
+  *replaces* it, so say so in the README.
 - **TCC (System Audio Recording):** process taps need this grant for the *responsible* process.
   Under the LaunchAgent it's the daemon's context; under the menu-bar app it's that app. First run
   triggers the prompt. A packaged `.app` needs `NSAudioCaptureUsageDescription` in its

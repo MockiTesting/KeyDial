@@ -4,8 +4,8 @@
 //
 // Why read them instead of hardcoding F11/F12: those two hotkeys are the only
 // brightness keys this Mac has when the keyboard has no brightness layer of its
-// own (a 75% board like the NUT75 has no F13-F15, which is what MonitorControl
-// falls back to). Reading the binding means KeyDial follows whatever the user set
+// own (a 75% keyboard has no F13-F15 layer at all). Reading the binding means
+// KeyDial follows whatever the user set
 // in System Settings > Keyboard > Shortcuts, exactly like the system would.
 //
 // The modifiers stored there use the same bit layout as CGEventFlags, so the

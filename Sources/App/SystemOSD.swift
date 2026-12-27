@@ -1,5 +1,5 @@
 // SystemOSD.swift: show the macOS-native volume HUD (speaker + 16 chiclets) by
-// talking to Apple's private OSD service, the same mechanism MonitorControl uses.
+// talking to Apple's private OSD service.
 // This is a PRIVATE, unsupported API: it can change or stop working across macOS
 // releases. KeyDial keeps its own self-drawn HUD as the default and only calls
 // this when the user opts in, so a failure here degrades gracefully to nothing.
@@ -13,7 +13,7 @@ enum SystemOSD {
     private static let audioSpeaker: Int64 = 3
     private static let audioSpeakerMuted: Int64 = 4
 
-    /// 16 chiclets, the native HUD's own count (MonitorControl's `chicletCount`).
+    /// 16 chiclets, the native HUD's own count.
     private static let chicletCount = 16
 
     /// Whether the private service is expected to be reachable.
@@ -36,10 +36,9 @@ enum SystemOSD {
         showImage(image, filledChiclets: filled, totalChiclets: UInt32(chicletCount))
     }
 
-    /// Show the native brightness HUD (sun + chiclets), the same one MonitorControl
-    /// pops when it drives an external display. `percent` is 0-100. MonitorControl
-    /// rounds to the nearest chiclet for brightness, so we do too: a half-filled
-    /// chiclet would otherwise read as an off-by-one level.
+    /// Show the native brightness HUD (sun + chiclets), the one macOS itself pops
+    /// for a display change. `percent` is 0-100. Brightness rounds to the nearest
+    /// chiclet, so a half-filled chiclet never reads as an off-by-one level.
     /// `displayID` picks the screen the HUD appears on — with a built-in and an
     /// external panel both attached, the OSD has to land on the one being changed.
     static func showBrightness(percent: Int, displayID: CGDirectDisplayID = CGMainDisplayID()) {
@@ -66,7 +65,7 @@ enum SystemOSD {
             return
         }
 
-        // 0x1F4 = 500 priority, the value MonitorControl uses; 1000 ms until fade.
+        // 0x1F4 = 500 priority; 1000 ms until fade.
         proxy.showImage(image, onDisplayID: displayID, priority: 0x1F4,
                         msecUntilFade: 1000, filledChiclets: filledChiclets,
                         totalChiclets: totalChiclets, locked: false)
@@ -78,7 +77,7 @@ enum SystemOSD {
 }
 
 /// The subset of Apple's private `com.apple.OSDUIHelper` protocol we call. Defined
-/// locally (like MonitorControl's Bridging-Header) because it's not in any public SDK.
+/// locally because it's not in any public SDK.
 @objc private protocol OSDUIHelperProtocol {
     @objc func showImage(_ arg1: Int64, onDisplayID arg2: UInt32, priority arg3: UInt32,
                          msecUntilFade arg4: UInt32, filledChiclets arg5: UInt32,

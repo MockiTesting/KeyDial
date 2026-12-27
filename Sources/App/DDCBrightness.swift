@@ -1,8 +1,7 @@
 // DDCBrightness.swift: external-monitor brightness over DDC/CI (Apple Silicon).
 //
 // Talks to every external display's DCPAVServiceProxy via the IOAVService I2C
-// interface (private but long-stable: the same path MonitorControl and m1ddc
-// use) and writes VCP 0x10 (luminance). No daemon: the monitor itself holds the
+// interface (private but long-stable) and writes VCP 0x10 (luminance). No daemon: the monitor itself holds the
 // true level, mirrored into ~/.config/keydial/brightness.json under
 // brightness.lock so `keydial brightness` (Sources/Engine/DDC.swift) steps from the same
 // value instead of a stale cache. All displays move together (per-display

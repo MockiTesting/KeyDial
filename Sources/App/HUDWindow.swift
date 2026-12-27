@@ -143,8 +143,8 @@ final class HUDWindow {
     }
 
     /// Brightness variant, built-in panel or external DDC displays.
-    /// Always prefers Apple's native brightness HUD (sun + 16 chiclets), the same
-    /// one MonitorControl pops — brightness has no self-drawn opt-out because the
+    /// Always prefers Apple's native brightness HUD (sun + 16 chiclets) —
+    /// brightness has no self-drawn opt-out because the
     /// native one is the whole point. Falls back to the self-drawn panel only when
     /// the private OSD service can't be reached, so a key press never feels dead.
     /// `displayID` is the screen being changed: with two panels attached the HUD

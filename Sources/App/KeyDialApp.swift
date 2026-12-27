@@ -79,12 +79,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Remembered, so turning it off sticks across launches (otherwise the
     /// permission prompt and the warning badge come back every login).
     private var wantsBrightnessGrab = UserDefaults.standard.object(forKey: "grabBrightnessKeys") as? Bool ?? true
-    /// MonitorControl's default routing: the brightness keys drive whichever
-    /// screen the mouse is on. Off restores the original rule: only ever the external
+    /// Default routing: the brightness keys drive whichever screen the mouse is
+    /// on. Off restores the original rule: only ever the external
     /// DDC display, and only while macOS has no built-in panel of its own to drive.
     private var wantsMouseRouting = UserDefaults.standard.object(forKey: "brightnessKeysFollowMouse") as? Bool ?? true
     /// HID route for keyboards whose brightness keys never become NX media-key
-    /// events (e.g. Logitech), and for the lid-closed setup where macOS drops
+    /// events (many third-party keyboards), and for the lid-closed setup where macOS drops
     /// the keys entirely.
     private var brightnessKeys: BrightnessKeyListener?
     /// Brightness HUD coalescing. Every `hud.show(brightnessPercent:)` opens a
@@ -208,9 +208,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     /// Which screen a brightness key press should drive, or nil when KeyDial
-    /// must leave the key to macOS. This is MonitorControl's routing
-    /// (`DisplayManager.getAffectedDisplays`, mouse mode) applied to KeyDial's
-    /// two targets; `wantsMouseRouting == false` restores the conservative rule.
+    /// must leave the key to macOS. Mouse routing applied to KeyDial's two
+    /// targets; `wantsMouseRouting == false` restores the conservative rule.
     private enum BrightnessTarget { case builtIn, external }
 
     private func brightnessTarget() -> BrightnessTarget? {
@@ -231,7 +230,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     /// The display the mouse pointer is on — `NSEvent.mouseLocation` is in
-    /// screen coordinates, the same test MonitorControl uses for its mouse mode.
+    /// screen coordinates.
     private static func displayIDUnderMouse() -> CGDirectDisplayID? {
         let point = NSEvent.mouseLocation
         let screen = NSScreen.screens.first { $0.frame.contains(point) } ?? NSScreen.main
@@ -519,7 +518,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         followMouseItem.state = wantsMouseRouting ? .on : .off
         followMouseItem.isHidden = true
         followMouseItem.image = NSImage(systemSymbolName: "cursorarrow", accessibilityDescription: nil)
-        followMouseItem.toolTip = "开启：亮度键调节鼠标所在的那块屏（MonitorControl 的做法）。"
+        followMouseItem.toolTip = "开启：亮度键调节鼠标所在的那块屏。"
             + "关闭：只在合盖、内屏不在线时接管，并只调外接屏。"
         menu.addItem(followMouseItem)
 

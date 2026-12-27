@@ -2,8 +2,7 @@
 //
 // The external monitors go through DDC (DDCBrightness.swift); the MacBook's own
 // panel has no DDC, so it is driven through Apple's private DisplayServices
-// framework — the same two entry points MonitorControl declares in its
-// Bridging-Header.h. The symbols are resolved with dlopen/dlsym at runtime, so
+// framework. The symbols are resolved with dlopen/dlsym at runtime, so
 // a macOS release that drops them turns the feature off instead of breaking the
 // launch.
 //

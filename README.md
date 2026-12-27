@@ -1,8 +1,7 @@
 # KeyDial
 
 一个免费、开源的 macOS 14.4+ 工具，为**任何**音频输出补上一个真正可由键盘驱动的软件主音量——
-包括那些固定电平的专业声卡和 DAC（例如 Focusrite Scarlett 2i2），在它们上面 macOS 的音量键
-只会显示打叉的"无音量"HUD。
+包括那些固定电平的专业声卡和 DAC，在它们上面 macOS 的音量键只会显示打叉的"无音量"HUD。
 
 KeyDial 不安装驱动，不装内核扩展，不需要管理员权限。它使用无驱动的 Core Audio process tap
 （macOS 14.4+）：一个常驻守护进程接管所有 App 的输出、静音直连通路，再通过软件增益把混音重新
@@ -36,8 +35,8 @@ KeyDial 不安装驱动，不装内核扩展，不需要管理员权限。它使
 
 ## 从源码构建
 
-需要 macOS 14.4+ 和 Xcode Command Line Tools（`xcode-select --install`），
-因为 `build.sh` 会用到 `swiftc`、`codesign`、`iconutil` 和 `python3`。
+需要 macOS 14.4+ 和系统自带的命令行开发工具，`build.sh` 会调用其中的编译器、代码签名
+与图标打包命令（安装系统开发者工具即可）。
 
 ```sh
 ./build.sh && open build/KeyDial.app
@@ -93,12 +92,11 @@ scripts/test.sh
 
 ### 显示器亮度（菜单栏 App，Apple Silicon）
 
-接上支持 DDC 的外接显示器后，菜单栏 App 通过 DDC/CI 控制它的亮度（与 MonitorControl 同一
-机制）；MacBook 自身的屏幕则通过 DisplayServices 驱动。两种写入都**不需要任何权限**：
+接上支持 DDC 的外接显示器后，菜单栏 App 通过 DDC/CI 控制它的亮度；MacBook 自身的屏幕
+则通过 DisplayServices 驱动。两种写入都**不需要任何权限**：
 
-- 硬件亮度键可以驱动它。默认按键跟随鼠标所在屏幕（MonitorControl 的路由方式）；关掉
-  **亮度键跟随鼠标所在屏** 后，只有在内置屏幕不活动时才接管按键。整个功能用
-  **使用亮度键** 开关。
+- 硬件亮度键可以驱动它。默认按键跟随鼠标所在屏幕；关掉 **亮度键跟随鼠标所在屏** 后，
+  只有在内置屏幕不活动时才接管按键。整个功能用 **使用亮度键** 开关。
 - 抓取这些按键需要 **输入监控**（系统设置 → 隐私与安全性 → 输入监控），和其它授权一样，
   每次 ad-hoc 重建都会失效。菜单里的 **启用亮度键（输入监控）…** 条目恰好在缺这项授权时出现。
   滑块、快捷键和 CLI 都不需要它。
@@ -150,7 +148,7 @@ keydial up [step]     音量 += step（默认 6），取消静音，打印：gai
 keydial down [step]   音量 -= step（默认 6），取消静音，打印新电平
 keydial mute [on|off] 显式设置静音；不带参数则切换；打印新电平
 keydial set <0-100>   直接设定音量
-keydial get           打印：gain=42 muted=false running=true pipeline=true device="Scarlett 2i2 USB"
+keydial get           打印：gain=42 muted=false running=true pipeline=true device="USB Audio Interface"
 keydial doctor        诊断守护进程、音频捕获权限、launchd 与冲突 App，并给出修复方法
 keydial brightness up|down [step] | set <0-100> | get [--display external|internal|all]
                       显示器亮度（无需任何权限，可绑到任意按键）；
@@ -215,8 +213,8 @@ keydial brightness up|down [step] | set <0-100> | get [--display external|intern
   让你看到原生打叉 HUD 而不是假的反馈。
 - **菜单提示"音量控制正在重启"。** 音频通路停了，KeyDial 正在自行重建，最长可能 5 分钟。
   期间声音照常播放，只是没有 KeyDial 的音量控制。
-- **按键时灵时不灵。** 另一个媒体键 App（MonitorControl、BeardedSpice）可能先抢到了按键，
-  菜单会在它们运行时警告。关掉它的音量键处理，或在它之后启动 KeyDial。
+- **按键时灵时不灵。** 另一个同样监听媒体键的 App 可能先抢到了按键，菜单会在它们运行时
+  警告。关掉它的音量键处理，或在它之后启动 KeyDial。
 - **菜单栏图标变灰。** KeyDial 当前没有在控制音频。打开菜单：出问题的条目会说明原因，
   通常可直接点击修复。
 - **亮度键无响应。** 首先怀疑 **输入监控** 授权（每次 ad-hoc 重建都会失效），菜单的
@@ -225,19 +223,17 @@ keydial brightness up|down [step] | set <0-100> | get [--display external|intern
 
 ## 已知坑点
 
-- **把虚拟音频设备设为默认输出**（Background Music、把 BlackHole 设为默认、eqMac）：
-  退出或卸载它们。KeyDial 接管默认输出并重新渲染回去，会重放这段音频的虚拟设备会形成
-  反馈回路。KeyDial 用无驱动的方式覆盖了同样的"软件音量"需求，所以它**替代** Background Music
-  而不是与之共存。
+- **把虚拟音频设备设为默认输出**（任何会接管并重放系统音频的软件）：退出或卸载它们。
+  KeyDial 接管默认输出并重新渲染回去，会重放这段音频的虚拟设备会形成反馈回路。
+  KeyDial 用无驱动的方式覆盖了同样的"软件音量"需求，所以它**替代**这类软件而不是与之共存。
 - **"系统音频录制"权限按 responsible process 授予**：LaunchAgent 下是守护进程本身；
   菜单栏 App 拉起守护进程时，弹窗显示的是**那个 App** 的名字。每个 App 身份授权一次。
   ad-hoc 签名意味着每次重建都要重来；稳定的 "KeyDial Dev" 证书可以免掉。
 - 在固定电平输出上，除非使用菜单栏 App（它会用自己的 HUD 替换），macOS 的音量 HUD 仍然是
   打叉那个。Karabiner/BTT 绑定改音量时没有任何 HUD。
 - **AirPlay 音箱可以作为系统输出。** 在控制中心 → 声音里选 AirPlay 设备，KeyDial 就能像控制
-  其他输出一样控制它（自动跟随默认输出）。它**碰不到**的是 App 内 AirPlay：Safari 视频或
-  音乐/TV App 里的 AirPlay 按钮直接推流到音箱，不经过 Mac 的音频输出。任何基于 tap 的工具都
-  够不到那条路径。
+  其他输出一样控制它（自动跟随默认输出）。它**碰不到**的是 App 内投屏：播放器 App 内部的
+  投屏按钮会直接推流到音箱，不经过 Mac 的音频输出。任何基于 tap 的工具都够不到那条路径。
 - **tap 是聚合设备的最后一个输入缓冲。** 聚合设备的输入缓冲依次是子设备自身的输入，再加上
   按 `taps` 顺序每个 tap 一个缓冲；只有一个全局 tap 时就是最后一个缓冲。已在真机（HDMI 输出）
   上验证；`daemon.log` 里首次回调的形状行（`in=N buffers (last tap: …, taps=1)`）可用来在

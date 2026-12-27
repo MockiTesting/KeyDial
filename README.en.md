@@ -1,9 +1,8 @@
 # KeyDial
 
 A free, open-source macOS 14.4+ utility that adds a real, keyboard-drivable software master
-volume to any audio output, including fixed-level pro interfaces and DACs (the Focusrite
-Scarlett 2i2, for example) where the macOS volume keys only show the crossed-out "no volume"
-HUD — plus a software master volume for whatever is playing right now.
+volume to any audio output, including fixed-level pro interfaces and DACs where the macOS
+volume keys only show the crossed-out "no volume" HUD — plus a software master volume for whatever is playing right now.
 
 It installs no driver and no kernel extension, and it needs no admin rights. KeyDial uses a
 driverless Core Audio process tap (macOS 14.4+): a small daemon taps every app's output, mutes
@@ -17,8 +16,8 @@ crash can never leave you muted.
 
 ## Build from source
 
-Requires macOS 14.4+ and the Xcode Command Line Tools (`xcode-select --install`), because
-`build.sh` uses `swiftc`, `codesign`, `iconutil` and `python3`.
+Requires macOS 14.4+ and the command-line developer tools that ship with the system:
+`build.sh` calls their compiler, code-signing and icon-packaging commands.
 
 ```sh
 ./build.sh && open build/KeyDial.app
@@ -79,12 +78,12 @@ if it died); otherwise it runs its own bundled daemon.
 ### Display brightness (menu-bar app, Apple Silicon)
 
 With an external DDC-capable monitor attached, the menu-bar app controls its brightness over
-DDC/CI, the same mechanism MonitorControl uses; the MacBook's own panel is driven through
-DisplayServices. Neither kind of write needs a permission:
+DDC/CI; the MacBook's own panel is driven through DisplayServices. Neither kind of write
+needs a permission:
 
-- The hardware brightness keys drive it. By default the keys follow the mouse (MonitorControl's
-  routing); turn **亮度键跟随鼠标所在屏** off to only take the keys while no built-in display is
-  active. Toggle the whole feature with **使用亮度键**.
+- The hardware brightness keys drive it. By default the keys follow the mouse; turn
+  **亮度键跟随鼠标所在屏** off to only take the keys while no built-in display is active.
+  Toggle the whole feature with **使用亮度键**.
 - Grabbing those keys needs **Input Monitoring** (System Settings → Privacy & Security → Input
   Monitoring), and like the other grants it dies on every ad-hoc rebuild. The menu's
   **启用亮度键（输入监控）…** row appears exactly when that grant is what's missing. The slider, a
@@ -140,7 +139,7 @@ keydial up [step]     volume += step (default 6), un-mutes, prints: gain=48 mute
 keydial down [step]   volume -= step (default 6), un-mutes, prints the new level
 keydial mute [on|off] set mute explicitly, or toggle with no argument; prints the new level
 keydial set <0-100>   set the volume
-keydial get           print: gain=42 muted=false running=true pipeline=true device="Scarlett 2i2 USB"
+keydial get           print: gain=42 muted=false running=true pipeline=true device="USB Audio Interface"
 keydial doctor        diagnose the daemon, audio-capture permission, launchd and conflicts, with fixes
 keydial brightness up|down [step] | set <0-100> | get [--display external|internal|all]
                       display brightness (needs NO permission, bind it to any key);
@@ -222,8 +221,8 @@ repair rows).
   crossed-out HUD instead of fake feedback.
 - **Menu says "音量控制正在重启".** The audio path stopped and KeyDial is rebuilding it by itself,
   which can take up to 5 minutes. Sound keeps playing meanwhile, without KeyDial's volume.
-- **Keys work only sometimes.** Another media-key app (MonitorControl, BeardedSpice) may grab
-  them first, and the menu warns when one is running. Disable its volume-key handling or launch
+- **Keys work only sometimes.** Another app that also listens for the media keys may grab them
+  first, and the menu warns when one is running. Disable its volume-key handling or launch
   KeyDial after it.
 - **Menu-bar icon is dimmed.** KeyDial isn't controlling audio right now. Open the menu: the
   broken row names the problem and is usually clickable as the fix.
@@ -233,10 +232,10 @@ repair rows).
   always works when the row is visible.
 
 ## Gotchas
-- **Virtual audio devices as your default output** (Background Music, BlackHole routed as
-  default, eqMac): quit/uninstall them. KeyDial taps the default output and re-renders back to
-  it; a virtual device that re-plays that audio creates a feedback loop. KeyDial covers the same
-  "software volume" job without a driver, so it *replaces* Background Music rather than running
+- **Virtual audio devices as your default output** (any software that takes over and re-plays
+  system audio): quit/uninstall it. KeyDial taps the default output and re-renders back to it;
+  a virtual device that re-plays that audio creates a feedback loop. KeyDial covers the same
+  "software volume" job without a driver, so it *replaces* such software rather than running
   alongside it.
 - **System Audio Recording permission** is granted per responsible process: under the LaunchAgent
   that's the daemon itself; when the menu-bar app spawns the daemon, the prompt names *that* app
@@ -247,9 +246,9 @@ repair rows).
   without any HUD.
 - **AirPlay speakers work as a system output.** Pick an AirPlay device in Control Center → Sound
   and KeyDial controls its volume like any other output (it follows the default output
-  automatically). What it *can't* touch is in-app AirPlay: the AirPlay button inside a Safari
-  video or the Music/TV app streams straight to the speaker and never passes through the Mac's
-  audio output. No tap-based tool can reach that path.
+  automatically). What it *can't* touch is in-app casting: the cast button inside a player app
+  streams straight to the speaker and never passes through the Mac's audio output. No tap-based
+  tool can reach that path.
 - **The tap is the LAST input buffer of the aggregate.** The aggregate's input buffers are
   the sub-device's own inputs followed by one buffer per tap in `taps` order; with one global
   tap that means the last buffer. Proven on real hardware (HDMI output); the first-callback

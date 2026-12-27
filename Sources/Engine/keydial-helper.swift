@@ -527,7 +527,7 @@ final class Engine {
     // When the output device owns a settable master volume (built-in speakers,
     // most DACs), that scalar IS the master: the Touch Bar / keys / menu all
     // drive it, and KeyDial keeps its software gain at pass-through. A fixed-
-    // level device (Scarlett) has no scalar, so KeyDial synthesises the volume
+    // level device has no scalar, so KeyDial synthesises the volume
     // in software as before. Fail-open safe: KeyDial sets the scalar to the
     // user's actual level (never pins it to 100%), so a crash leaves the device
     // at the right volume, not full blast.
