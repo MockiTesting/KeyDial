@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Install the KeyDial daemon as a per-user LaunchAgent (no sudo) and start it.
+set -euo pipefail
+
+repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# Prefer the helper INSIDE KeyDial.app: it is covered by the app's Info.plist (the TCC usage
+# descriptions) and the app's signature, so the System Audio Recording grant is attributed to
+# KeyDial and survives rebuilds. The bare build/keydial-helper has no Info.plist and is its own
+# responsible process, which makes that grant fragile.
+bundled="${repo_dir}/build/KeyDial.app/Contents/MacOS/keydial-helper"
+if [[ -x "${bundled}" ]]; then
+  helper="${bundled}"
+else
+  helper="${repo_dir}/build/keydial-helper"
+  echo "warning: using the bare ${helper} (no Info.plist)." >&2
+  echo "  Run ./build.sh and re-run this script to install the app-bundled helper instead." >&2
+fi
+template="${repo_dir}/launchd/com.mockitesting.keydial.plist"
+dest="${HOME}/Library/LaunchAgents/com.mockitesting.keydial.plist"
+label="com.mockitesting.keydial"
+domain="gui/$(id -u)"
+
+if [[ ! -x "${helper}" ]]; then
+  echo "error: ${helper} is missing or not executable." >&2
+  echo "  Build it first: ./build.sh (the single source of the build command)." >&2
+  exit 1
+fi
+
+mkdir -p "${HOME}/Library/LaunchAgents"
+mkdir -p "${HOME}/.config/keydial"
+chmod 700 "${HOME}/.config/keydial"   # holds listening history; also tightens an existing dir
+
+# Keep a copy of whatever was there before we overwrite it.
+if [[ -f "${dest}" ]]; then
+  backup="${dest}.backup-$(date +%Y%m%d-%H%M%S)"
+  cp "${dest}" "${backup}"
+  echo "existing plist backed up to ${backup}"
+fi
+
+# Escape the paths for XML (& < >) and then for the sed replacement (\ & |),
+# render to a temp file IN THE DESTINATION DIR (same filesystem -> atomic mv),
+# and lint BEFORE touching the destination: a path that breaks the XML must
+# not clobber a working plist.
+esc() {
+  printf '%s' "$1" \
+    | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' \
+    | sed -e 's/[&|\\]/\\&/g'
+}
+tmp_plist="$(mktemp "${dest}.XXXXXX")"
+sed -e "s|__HELPER__|$(esc "${helper}")|g" -e "s|__HOME__|$(esc "${HOME}")|g" \
+  "${template}" > "${tmp_plist}"
+if ! plutil -lint -s "${tmp_plist}"; then
+  rm -f "${tmp_plist}"
+  echo "error: generated plist failed lint (unusual characters in a path?)" >&2
+  exit 1
+fi
+mv "${tmp_plist}" "${dest}"
+echo "installed ${dest}"
+
+echo "unloading any previous instance: launchctl bootout ${domain}/${label}"
+launchctl bootout "${domain}/${label}" 2>/dev/null || true
+echo "loading + starting the daemon:   launchctl bootstrap ${domain} ${dest}"
+launchctl bootstrap "${domain}" "${dest}"
+
+cat <<'EOF'
+
+KeyDial daemon installed and started (it now survives logout/reboot).
+
+FIRST RUN: macOS will ask for the "System Audio Recording" permission:
+System Settings -> Privacy & Security -> Screen & System Audio Recording.
+KeyDial captures app audio only to re-render it at your chosen volume;
+nothing is recorded or stored. Until you grant it, the daemon retries
+every 2 s and your audio keeps playing on the normal path (fail-open).
+
+Logs:      ~/.config/keydial/daemon.log
+Try it:    keydial set 50   (after scripts/install-cli.sh)
+Uninstall: scripts/uninstall-daemon.sh
+EOF
