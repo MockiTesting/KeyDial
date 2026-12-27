@@ -2,7 +2,11 @@
 
 A free, open-source macOS 14.4+ utility that adds a real, keyboard-drivable software master
 volume to any audio output, including fixed-level pro interfaces and DACs where the macOS
-volume keys only show the crossed-out "no volume" HUD — plus a software master volume for whatever is playing right now.
+volume keys only show the crossed-out "no volume" HUD — plus a software master volume for
+whatever is playing right now.
+
+> 中文版见 [README.md](README.md)。Architecture and contract reference: [BUILD.md](BUILD.md);
+> design trade-offs and history: [DECISIONS.md](DECISIONS.md).
 
 It installs no driver and no kernel extension, and it needs no admin rights. KeyDial uses a
 driverless Core Audio process tap (macOS 14.4+): a small daemon taps every app's output, mutes
