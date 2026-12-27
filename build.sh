@@ -81,6 +81,8 @@ swiftc -O -parse-as-library -target "${target}" \
 cp "${repo_dir}/App/Info.plist" "${app}/Contents/Info.plist"
 printf 'APPL????' > "${app}/Contents/PkgInfo"
 cp "${repo_dir}/Assets/AppIcon/AppIcon.icns" "${app}/Contents/Resources/AppIcon.icns"
+# MIT requires the licence to travel with every copy, so it ships inside the bundle.
+cp "${repo_dir}/LICENSE" "${app}/Contents/Resources/LICENSE"
 cp "${helper}" "${app}/Contents/MacOS/keydial-helper"
 chmod 755 "${app}/Contents/MacOS/keydial-helper"
 
